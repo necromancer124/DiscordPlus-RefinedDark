@@ -426,7 +426,7 @@ New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
     clonedByInstaller = $clonedByUs
     injected          = $injected
     pluginPath        = $pluginTarget
-    pluginVersion     = "1.22.1"
+    pluginVersion     = "1.22.2"
     launcherShortcuts = $launcherShortcuts
     launcherRunValues = $launcherRunValues
     launcherPatchedRoots = $launcherPatchedRoots

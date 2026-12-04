@@ -1,5 +1,10 @@
 # Changelog
 
+## v1.22.2 — 2026-12-04
+- **Fixed: popups at the top of the window couldn't be closed.** With the DM column hidden, a Discord popup such as
+  Nitro's Voicemod promo lands at the very top, and its X sat in the title bar, which Windows treats as the window's
+  drag handle, so the click never reached it. Discord's popups, menus and dialogs now take clicks there.
+
 ## v1.22.1 — 2026-11-05
 - **Fixed: no Deafen button while watching a stream** ([#2](https://github.com/necromancer124/DiscordPlus-RefinedDark/issues/2)).
   Watching a stream, Discord's call view ends with Stop Watching instead of Disconnect, and Discord+ only looked

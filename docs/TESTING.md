@@ -1,5 +1,9 @@
 # Testing and verification
 
+## v1.22.2 — popups over the title bar (2026-12-04)
+**Real client (checked with computer use):** before, clicking the X of the Voicemod promo at the top of the window did
+nothing; after a reload with the fix, the same click closed it. Not checked: dragging the window by the title bar.
+
 ## v1.22.1 — Deafen while watching a stream (#2, 2026-11-05)
 Vencord's real `pnpm test:ts`: passes. Harness (stand-in call bar: mic + arrow, camera + arrow, four buttons, red end
 button): ending in Stop Watching → Deafen placed right after the mic group; ending in Disconnect → same; bar removed →

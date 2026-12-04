@@ -249,6 +249,14 @@ body:has(:is([class^="layers_"], [class*=" layers_"]) > :is([class^="layer_"], [
 
 /* Stacking: Discord's page content < Discord+ (998-1000) < Discord's popouts, menus and modals (layer container, ~1002). */
 
+/* Discord's popouts, menus and modals take clicks even where they cover the title bar. Windows treats the title bar
+   as the window's drag handle, so a popup anchored to the hidden DM column (it lands at the very top, e.g. Nitro's
+   Voicemod promo) couldn't be closed: its X was part of the drag area. Only the layers themselves, never the
+   full-window container, or the window could no longer be dragged. */
+:is([class^="layerContainer_"], [class*=" layerContainer_"]) > * {
+    -webkit-app-region: no-drag;
+}
+
 /* ── 4. Shared ─────────────────────────────────────────────────────────── */
 #vc-discordplus-root {
     color: var(--dp-text);
