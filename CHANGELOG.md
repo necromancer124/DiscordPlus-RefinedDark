@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v1.23.0 — 2026-12-16
 - **Favorites section:** your favorite friends get their own **Favorites** section at the top of the Friends grid,
   with the same cards, so they're always first; they aren't repeated under Online / Offline. Setting **Show your
   favorite friends in their own Favorites section…** (on).

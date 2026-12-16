@@ -1,6 +1,6 @@
 # Testing and verification
 
-## Unreleased — Favorites section, groups, Open chat on profiles (2026-12-16)
+## v1.23.0 — Favorites section, groups, Open chat on profiles (2026-12-16)
 Vencord's real `pnpm test:ts`: passes. **Real client (read-only checks):** Discord's `openPrivateChannel` takes
 `{ recipientIds }` and opens the cached DM or creates one; the profile popout module contains ReviewDB's spot
 `user:i,widgets:n?.widgets,…}),` and its function receives `onClose`. **Real client:** a friend's profile popout shows Open chat

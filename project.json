@@ -1,6 +1,6 @@
 {
   "name": "discordplus-refined-dark",
-  "version": "1.22.2",
+  "version": "1.23.0",
   "type": "vencord-userplugin",
   "preview": "preview/index.html",
   "pluginPath": "vencord/userplugins/discordPlus",
