@@ -259,43 +259,9 @@ function GroupCard({ row }: { row: GroupRow; }) {
     );
 }
 
-/**
- * Your favorite friends, always at the top of Discord+ home: one click opens the chat, right-click for their menu.
- * Online first; unread and voice shown on each.
- */
-function FavoritesBar() {
-    const tick = useStoreTick(friendStores);
-    const { favorites, favoritesBar, showActivity } = settings.use(["favorites", "favoritesBar", "showActivity"]);
-    const rows = useMemo(() => favoritesBar && favorites.length ? sortRows(readRelationships().friends.filter(r => r.favorite), "smart") : [], [tick, favorites, favoritesBar, showActivity]);
-    if (!rows.length) return null;
-    const ordered = [...rows].sort((a, b) => Number(a.status === "offline") - Number(b.status === "offline"));
-    return (
-        <nav className="dp-fav-bar" aria-label="Favorites">
-            <span className="dp-fav-bar-label" title="Your favorites"><Icon name="star" size={15} /></span>
-            <div className="dp-fav-bar-list">
-                {ordered.map(r => (
-                    <button
-                        key={r.id}
-                        type="button"
-                        className={"dp-fav-chip" + (r.status === "offline" ? " dp-offline" : "") + (r.unread ? " dp-has-unread" : "")}
-                        title={`Message ${r.name}${r.voice ? ` · in ${r.voice.place}` : r.activity ? ` · ${r.activity}` : ""}`}
-                        onClick={() => openDm(r.id)}
-                        onContextMenu={e => openFriendMenu(e, r)}
-                    >
-                        <Avatar src={r.avatar} name={r.name} status={r.status} size={26} />
-                        <span className="dp-fav-chip-name">{r.name}</span>
-                        {r.voice && <Icon name={r.voice.streaming ? "screen" : "speaker"} size={13} className="dp-fav-chip-voice" />}
-                        {r.unread > 0 && <span className="dp-pill">{r.unread > 99 ? "99+" : r.unread}</span>}
-                    </button>
-                ))}
-            </div>
-        </nav>
-    );
-}
-
 function FriendsView({ query, showClassic }: { query: string; showClassic(): void; }) {
     const tick = useStoreTick(() => [...friendStores(), PrivateChannelSortStore]);
-    const { density, favorites, showActivity, showGroups } = settings.use(["density", "favorites", "showActivity", "showGroups"]);
+    const { density, favorites, showActivity, showGroups, favoritesSection } = settings.use(["density", "favorites", "showActivity", "showGroups", "favoritesSection"]);
     const [filter, setFilter] = useState<FriendFilter>((settings.store.defaultFilter as FriendFilter) ?? "all");
     const [sort, setSort] = useState<Sort>("smart");
     useClock(60_000);
@@ -326,23 +292,28 @@ function FriendsView({ query, showClassic }: { query: string; showClassic(): voi
     // Entrance on open, on filter / sort change, and once friends first arrive while Discord is still starting.
     const pageRef = useRef<HTMLDivElement>(null);
     useEntrance(pageRef, [filter, sort, rows.length > 0]);
+    // In All, favorites get their own section at the top and aren't repeated under Online / Offline.
+    const pinFavorites = filter === "all" && favoritesSection;
+    const favRows = pinFavorites ? rows.filter(r => r.favorite) : [];
+    const rest = pinFavorites ? rows.filter(r => !r.favorite) : rows;
     const sections: { title: string; rows?: FriendRow[]; groups?: GroupRow[]; }[] = filter === "groups"
         ? [{ title: "Groups", groups: groupRows }]
         : filter === "all" && sort !== "name"
             ? [
-                { title: "Online", rows: rows.filter(r => r.status !== "offline") },
+                { title: "Favorites", rows: favRows },
+                { title: "Online", rows: rest.filter(r => r.status !== "offline") },
                 { title: "Groups", groups: groupRows },
-                { title: "Offline", rows: rows.filter(r => r.status === "offline") }
+                { title: "Offline", rows: rest.filter(r => r.status === "offline") }
             ]
             : [
-                { title: FILTERS.find(f => f.id === filter)!.label, rows },
+                ...pinFavorites ? [{ title: "Favorites", rows: favRows }] : [],
+                { title: FILTERS.find(f => f.id === filter)!.label, rows: rest },
                 ...filter === "all" ? [{ title: "Groups", groups: groupRows }] : []
             ];
     const empty = !rows.length && !groupRows.length;
 
     return (
         <div ref={pageRef} className="dp-page">
-            <FavoritesBar />
             <div className="dp-page-head" data-dp-enter="">
                 <Icon name="friends" size={22} />
                 <h1>Friends</h1>
@@ -485,7 +456,6 @@ function MessagesView({ query }: { query: string; }) {
 
     return (
         <div ref={pageRef} className="dp-page">
-            <FavoritesBar />
             <div className="dp-page-head" data-dp-enter="">
                 <Icon name="message" size={22} />
                 <h1>Messages</h1>

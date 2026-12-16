@@ -40,7 +40,7 @@ shows a made-up version. No real users are shown.</sub>
 | Feature | What it does |
 |---|---|
 | **Discord+ Home** | Replaces the Friends page. A compact friends grid (≈4 columns) with avatars, presence, games/custom status, latest cached message, unread badges and a ⋮ menu. Click a card for the person's profile, or the chat row under it to open the chat. Filters: All / Online / Recent / Unread / Favorites / Groups / Pending (with Accept / Deny / Cancel) / Blocked. Smart, recent, status or A–Z sorting. Your group chats have their own **Groups** section (members, who's online, latest message; click to open). All friends stay reachable, including offline ones. No Active Now column, no duplicate DM list. |
-| **Favorites bar** | Your favorite friends in a bar at the top of Home and Messages that stays put while you scroll: one click opens the chat, right-click for their menu. Online first, with unread counts and who's in voice. |
+| **Favorites section** | Your favorite friends get their own **Favorites** section at the top of the Friends grid, with the same cards as everyone else, so they're always first. They aren't repeated under Online / Offline. |
 | **Open chat on profiles** | Click someone's name or avatar and the profile popout has an **Open chat** button: no need to type a message to get to the chat. |
 | **Messages page** | Every conversation in one list: DMs, group DMs and non-friends, newest first, with previews and unread counts. |
 | **Top header** | Friends · Favorites · Messages · Message Requests · Nitro · Shop · Family Centre · Quests, plus search. Narrow windows fold extra tabs into a ⋯ menu. Shown on every page; Discord's content is moved down below it. |
@@ -128,7 +128,7 @@ just the results and version numbers (no names or messages), ready to paste into
 | Refined Dark theme / accent colour | on / `#7478f8` (theme off: Discord+ uses your own theme's colours and accent) |
 | Card density · message previews · activities · default filter | comfortable · on · on · All |
 | Voice channel with Join / Watch on friend cards · your notes on cards | on · on |
-| Favorites bar · Groups section · Open chat button on profiles | on · on · on |
+| Favorites section · Groups section · Open chat button on profiles | on · on · on |
 | Remove Friends / DM column · user controls in header | on · on |
 | Quest promo card → dot on the Quests tab | on |
 | Dock Discord's stream window into the call manager | on |

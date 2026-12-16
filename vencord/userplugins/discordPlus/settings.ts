@@ -129,9 +129,9 @@ export const settings = definePluginSettings({
         description: "Show your private Discord notes on friend cards and search by them (loads your notes from Discord once after start)",
         default: true
     },
-    favoritesBar: {
+    favoritesSection: {
         type: OptionType.BOOLEAN,
-        description: "Keep your favorite friends in a bar at the top of Discord+ home: one click opens their chat",
+        description: "Show your favorite friends in their own Favorites section at the top of the Friends page",
         default: true
     },
     showGroups: {

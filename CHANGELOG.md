@@ -1,16 +1,16 @@
 # Changelog
 
 ## Unreleased
-- **Favorites bar:** your favorite friends sit in a bar at the top of Home and Messages, always there while you
-  scroll. One click opens the chat, right-click for their menu; online first, with unread counts and a speaker when
-  they're in voice. Setting **Keep your favorite friends in a bar…** (on).
+- **Favorites section:** your favorite friends get their own **Favorites** section at the top of the Friends grid,
+  with the same cards, so they're always first; they aren't repeated under Online / Offline. Setting **Show your
+  favorite friends in their own Favorites section…** (on).
 - **Groups on the Friends page:** your group chats get a **Groups** section (after Online) and a **Groups** filter:
   members, how many are online, the latest message and unread count. Click to open. Search finds groups by name or
   member. Setting **Show your group chats…** (on).
 - **Open chat on profiles:** the profile popout (click someone's name or avatar) has an **Open chat** button, so you
   no longer have to type a message to get to the chat. This is Discord+'s first webpack patch, at the spot Vencord's
   ReviewDB plugin uses; setting **Add an Open chat button…** (on, needs a restart).
-- Opening a chat with a friend you have no DM with yet (card, favorites bar, Open chat) now creates the DM the way
+- Opening a chat with a friend you have no DM with yet (card, Open chat) now creates the DM the way
   Discord's own Message button does, instead of showing their profile.
 
 ## v1.22.2 — 2026-12-04
