@@ -39,7 +39,9 @@ shows a made-up version. No real users are shown.</sub>
 
 | Feature | What it does |
 |---|---|
-| **Discord+ Home** | Replaces the Friends page. A compact friends grid (≈4 columns) with avatars, presence, games/custom status, latest cached message, unread badges and a ⋮ menu. Click a card for the person's profile, or the chat row under it to open the chat. Filters: All / Online / Recent / Unread / Favorites / Pending (with Accept / Deny / Cancel) / Blocked. Smart, recent, status or A–Z sorting. All friends stay reachable, including offline ones. No Active Now column, no duplicate DM list. |
+| **Discord+ Home** | Replaces the Friends page. A compact friends grid (≈4 columns) with avatars, presence, games/custom status, latest cached message, unread badges and a ⋮ menu. Click a card for the person's profile, or the chat row under it to open the chat. Filters: All / Online / Recent / Unread / Favorites / Groups / Pending (with Accept / Deny / Cancel) / Blocked. Smart, recent, status or A–Z sorting. Your group chats have their own **Groups** section (members, who's online, latest message; click to open). All friends stay reachable, including offline ones. No Active Now column, no duplicate DM list. |
+| **Favorites bar** | Your favorite friends in a bar at the top of Home and Messages that stays put while you scroll: one click opens the chat, right-click for their menu. Online first, with unread counts and who's in voice. |
+| **Open chat on profiles** | Click someone's name or avatar and the profile popout has an **Open chat** button: no need to type a message to get to the chat. |
 | **Messages page** | Every conversation in one list: DMs, group DMs and non-friends, newest first, with previews and unread counts. |
 | **Top header** | Friends · Favorites · Messages · Message Requests · Nitro · Shop · Family Centre · Quests, plus search. Narrow windows fold extra tabs into a ⋯ menu. Shown on every page; Discord's content is moved down below it. |
 | **Native conversations** | Chats are Discord's own, unchanged, full width under the Discord+ header. The Friends / DM column is gone; Friends and Messages live in the header. |
@@ -126,6 +128,7 @@ just the results and version numbers (no names or messages), ready to paste into
 | Refined Dark theme / accent colour | on / `#7478f8` (theme off: Discord+ uses your own theme's colours and accent) |
 | Card density · message previews · activities · default filter | comfortable · on · on · All |
 | Voice channel with Join / Watch on friend cards · your notes on cards | on · on |
+| Favorites bar · Groups section · Open chat button on profiles | on · on · on |
 | Remove Friends / DM column · user controls in header | on · on |
 | Quest promo card → dot on the Quests tab | on |
 | Dock Discord's stream window into the call manager | on |
@@ -198,8 +201,9 @@ build into your own copy.
 
 Discord client mods are **unofficial** and can break Discord's Terms of Service. The account and compatibility risk is yours.
 
-Discord+ uses **no webpack patches**. It only reads Discord's stores and calls the same functions Discord's own
-buttons call: open DM, open profile, mute, deafen, disconnect, navigate. It never touches your token, sends
+Discord+ uses **one webpack patch**, and only for the optional **Open chat** button in the profile popout (at the
+spot Vencord's own ReviewDB plugin uses). Everything else only reads Discord's stores and calls the same functions
+Discord's own buttons call: open DM, open profile, mute, deafen, disconnect, navigate. It never touches your token, sends
 messages or exports data. It makes two kinds of requests: one read-only request to Discord for your own notes after
 it starts (setting **Show your notes on friend cards**), and the optional update check against GitHub's public
 releases API every 6 hours, no account (setting **Check for updates**). Each feature runs inside its own error boundary: if a

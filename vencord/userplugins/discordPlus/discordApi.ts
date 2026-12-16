@@ -57,15 +57,26 @@ export function go(path: string) {
 export const openChannel = (channelId: string) => go(`/channels/@me/${channelId}`);
 export const openCallPage = (guildId: string | null | undefined, channelId: string) => go(`/channels/${guildId ?? "@me"}/${channelId}`);
 
+const ChannelActions: { openPrivateChannel?(options: { recipientIds: string[]; }): Promise<unknown>; } = findByPropsLazy("openPrivateChannel");
+
 /**
- * Open the DM with a user. Discord changed the signature of its openPrivateChannel action and calling it
- * with a user id now creates an empty group DM, so we never call it: an existing DM is opened directly,
- * otherwise the native profile opens and its own "Message" button creates the DM the normal way.
+ * Open the DM with a user. An existing DM is opened directly. Otherwise Discord's openPrivateChannel creates it,
+ * the same request its own Message button sends, but only in the current form that takes `{ recipientIds }`:
+ * an older form took a bare user id, and passing an object to that one created an empty group DM. Without it,
+ * the native profile opens and its Message button creates the DM.
  */
 export function openDm(userId: string) {
     const dmId = safe(() => ChannelStore.getDMFromUserId(userId), undefined);
-    if (dmId) openChannel(dmId);
-    else openProfile(userId);
+    if (dmId) return openChannel(dmId);
+    const open = safe(() => ChannelActions.openPrivateChannel, undefined);
+    if (typeof open === "function" && String(open).includes("recipientIds")) {
+        open.call(ChannelActions, { recipientIds: [userId] }).catch(e => {
+            log("open DM", e);
+            openProfile(userId);
+        });
+        return;
+    }
+    openProfile(userId);
 }
 
 // Friend requests: the same action creators Discord's own Accept / Ignore / Cancel buttons call.

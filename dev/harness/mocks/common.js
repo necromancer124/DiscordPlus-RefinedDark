@@ -55,6 +55,7 @@ users.req1 = mkUser("req1", "orbit_kid", null);
 users.req2 = mkUser("req2", "mira.exe", "juniper.svg");
 channels.group1 = { id: "group1", name: "Gaming night", recipients: ["nova", "pixel", "orbit"], lastMessageId: snow(now - 7e5), isMultiUserDM: () => true, isPrivate: () => true };
 msgs.group1 = { _array: [{ content: "Are we all joining?", author: { id: "orbit" }, attachments: [] }] };
+channels.group2 = { id: "group2", name: "", recipients: ["basil", "rune"], lastMessageId: snow(now - 4e8), isMultiUserDM: () => true, isPrivate: () => true };
 users.stranger = mkUser("stranger", "Support contact", null);
 channels["dm-stranger"] = { id: "dm-stranger", recipients: ["stranger"], lastMessageId: snow(now - 9e7), isMultiUserDM: () => false };
 channels.vc1 = { id: "vc1", name: "Night Shift", guild_id: "g1" };

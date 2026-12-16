@@ -25,7 +25,9 @@ export const openUserProfile = async id => { window.__dpLog.push("profile " + id
 export const plugins = { DiscordPlus: {} };
 export const openPluginModal = () => window.__dpLog.push("plugin settings");
 // @webpack
-export const findByPropsLazy = (...props) => props.includes("addRelationship")
+export const findByPropsLazy = (...props) => props.includes("openPrivateChannel")
+    ? { async openPrivateChannel({ recipientIds }) { window.__dpLog.push("openPrivateChannel " + recipientIds.join(",")); } }
+    : props.includes("addRelationship")
     ? {
         addRelationship: async ({ userId, type }) => { window.__dpLog.push((type === 2 ? "block " : "accept ") + userId); },
         removeRelationship: async userId => { window.__dpLog.push("remove " + userId); },

@@ -388,6 +388,48 @@ export function readConversations(): ConversationRow[] {
     return rows.sort((a, b) => b.lastAt - a.lastAt);
 }
 
+export interface GroupRow {
+    id: string;
+    name: string;
+    /** Everyone in the group except you. */
+    memberIds: string[];
+    memberNames: string;
+    avatars: { src: string | null; name: string; }[];
+    /** Members other than you who are online now. */
+    online: number;
+    unread: number;
+    preview: string;
+    lastAt: number;
+}
+
+/** Your group DMs, most recent first. */
+export function readGroups(): GroupRow[] {
+    const me = safe(() => UserStore.getCurrentUser()?.id, undefined);
+    const ids = safe(() => PrivateChannelSortStore.getPrivateChannelIds(), [] as string[]);
+    const rows: GroupRow[] = [];
+    for (const id of ids) {
+        const channel = safe(() => ChannelStore.getChannel(id), undefined);
+        if (!channel || !safe(() => channel.isMultiUserDM(), false)) continue;
+        const memberIds = (channel.recipients ?? []).filter(r => r !== me);
+        const names = memberIds.map(displayName);
+        // Online members first, so the avatars show who's around.
+        const byStatus = memberIds.map((uid, i) => ({ uid, name: names[i], status: statusOf(uid) }))
+            .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status));
+        rows.push({
+            id,
+            name: channel.name || names.join(", ") || "Group DM",
+            memberIds,
+            memberNames: names.join(", "),
+            avatars: byStatus.slice(0, 3).map(m => ({ src: avatarOf(m.uid, 64), name: m.name })),
+            online: byStatus.filter(m => m.status !== "offline").length,
+            unread: unreadIn(id),
+            preview: cachedPreview(id),
+            lastAt: Math.max(snowflakeTime(channel.lastMessageId), liveMessages.get(id)?.at ?? 0)
+        });
+    }
+    return rows.sort((a, b) => Number(b.unread > 0) - Number(a.unread > 0) || b.lastAt - a.lastAt);
+}
+
 export function totalDmUnread() {
     return safe(() => PrivateChannelSortStore.getPrivateChannelIds().reduce((sum, id) => sum + unreadIn(id), 0), 0);
 }

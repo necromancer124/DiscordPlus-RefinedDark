@@ -1,5 +1,15 @@
 # Testing and verification
 
+## Unreleased — favorites bar, groups, Open chat on profiles (2026-12-16)
+Vencord's real `pnpm test:ts`: passes. **Real client (read-only checks):** Discord's `openPrivateChannel` takes
+`{ recipientIds }` and opens the cached DM or creates one; the profile popout module contains ReviewDB's spot
+`user:i,widgets:n?.widgets,…}),` and its function receives `onClose`. Harness: favorites bar shows Nova (2), Pixel
+(3), Basil (offline, last); chip → `/channels/@me/dm-nova`; a favorite with no DM → `openPrivateChannel moss`; Groups
+section after Online with "Gaming night · 4 members · 3 online" and an unnamed group titled "Basil, Rune"; Groups
+filter shows only groups; group card → `/channels/@me/group1`; the bar stays at the top while scrolling; both
+settings off remove the bar / the Groups section and filter. Harness mocks gained a second group and
+`openPrivateChannel`.
+
 ## v1.22.2 — popups over the title bar (2026-12-04)
 **Real client (checked with computer use):** before, clicking the X of the Voicemod promo at the top of the window did
 nothing; after a reload with the fix, the same click closed it. Not checked: dragging the window by the title bar.

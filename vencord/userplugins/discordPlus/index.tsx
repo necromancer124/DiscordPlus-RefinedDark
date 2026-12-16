@@ -5,13 +5,15 @@
  * "Just Discord, but substantially better." See MASTER_PROMPT.md / DESIGN.md in the project root.
  *
  * Safety rules this plugin follows:
- * - No webpack patches: it only reads Discord's stores and calls the same action creators
- *   Discord's own buttons use (open DM, profile, mute, deafen, disconnect, navigation). Menu items in Discord's
- *   own user menus go through Vencord's context menu API (Edit Friend Nickname, nicknames.tsx).
+ * - One webpack patch only, and optional: the Open chat button in the profile popout (setting "Add an Open chat
+ *   button…"), at the spot Vencord's own ReviewDB plugin uses. Otherwise it reads Discord's stores and calls the
+ *   same action creators Discord's own buttons use (open DM, profile, mute, deafen, disconnect, navigation). Menu
+ *   items in Discord's own user menus go through Vencord's context menu API (Edit Friend Nickname, nicknames.tsx).
  * - No tokens, no message sending, no data export. Requests: one read-only "your notes" request to Discord through
  *   Discord's own REST client after start (notes.ts, setting "Show your notes on friend cards"), and the optional
- *   update check against GitHub's public releases API (updates.ts, setting "Check for updates"). The one change it
- *   makes to your account is a friend nickname you save yourself, with the request Discord's own editor sends.
+ *   update check against GitHub's public releases API (updates.ts, setting "Check for updates"). Changes to your
+ *   account only happen when you ask: a friend nickname you save, and opening a chat with someone you have no DM
+ *   with yet (both with the request Discord's own buttons send).
  * - Every change to Discord's DOM is a `dp-*` class; stop() removes all of them.
  *
  * APIs were checked against Vencord source at commit 32c9063 (2026-10-14).
@@ -24,6 +26,7 @@ import { createRoot } from "@webpack/common";
 import type { Root } from "react-dom/client";
 
 import { App } from "./components/App";
+import { ProfileChatButton } from "./components/ProfileChat";
 import { clearLiveMessages, recordLiveMessage, refreshAll } from "./data";
 import { cleanupDom } from "./layout";
 import { go, ROUTES } from "./discordApi";
@@ -66,6 +69,19 @@ export default definePlugin({
         // You edited a note: keep the friend cards' copy current (notes.ts).
         USER_NOTE_UPDATE({ id, note }: { id?: string; note?: string | null; }) { onNoteUpdate(id, note); }
     },
+
+    // "Open chat" in the profile popout, after the widgets (the same spot as Vencord's ReviewDB plugin).
+    patches: [
+        {
+            find: '"UserProfilePopout");',
+            predicate: () => settings.store.profileChatButton,
+            replacement: {
+                match: /user:\i,widgets:.{0,100}?\}\),/,
+                replace: "$&$self.renderProfileChat(arguments[0]),"
+            }
+        }
+    ],
+    renderProfileChat: (props: any) => <ProfileChatButton user={props?.user} onClose={props?.onClose} />,
 
     // "Edit Friend Nickname": right-click a friend anywhere, or the ⋯ menu on their profile.
     contextMenus: {

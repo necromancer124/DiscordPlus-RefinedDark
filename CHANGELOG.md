@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased
+- **Favorites bar:** your favorite friends sit in a bar at the top of Home and Messages, always there while you
+  scroll. One click opens the chat, right-click for their menu; online first, with unread counts and a speaker when
+  they're in voice. Setting **Keep your favorite friends in a bar…** (on).
+- **Groups on the Friends page:** your group chats get a **Groups** section (after Online) and a **Groups** filter:
+  members, how many are online, the latest message and unread count. Click to open. Search finds groups by name or
+  member. Setting **Show your group chats…** (on).
+- **Open chat on profiles:** the profile popout (click someone's name or avatar) has an **Open chat** button, so you
+  no longer have to type a message to get to the chat. This is Discord+'s first webpack patch, at the spot Vencord's
+  ReviewDB plugin uses; setting **Add an Open chat button…** (on, needs a restart).
+- Opening a chat with a friend you have no DM with yet (card, favorites bar, Open chat) now creates the DM the way
+  Discord's own Message button does, instead of showing their profile.
+
 ## v1.22.2 — 2026-12-04
 - **Fixed: popups at the top of the window couldn't be closed.** With the DM column hidden, a Discord popup such as
   Nitro's Voicemod promo lands at the very top, and its X sat in the title bar, which Windows treats as the window's

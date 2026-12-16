@@ -14,7 +14,7 @@ export interface Placement {
     h?: number;
 }
 
-export type FriendFilter = "all" | "online" | "recent" | "unread" | "favorites" | "pending" | "blocked" | "ignored";
+export type FriendFilter = "all" | "online" | "recent" | "unread" | "favorites" | "groups" | "pending" | "blocked" | "ignored";
 
 export const settings = definePluginSettings({
     // First in the settings window: is everything Discord+ needs still there after a Discord update?
@@ -128,6 +128,22 @@ export const settings = definePluginSettings({
         type: OptionType.BOOLEAN,
         description: "Show your private Discord notes on friend cards and search by them (loads your notes from Discord once after start)",
         default: true
+    },
+    favoritesBar: {
+        type: OptionType.BOOLEAN,
+        description: "Keep your favorite friends in a bar at the top of Discord+ home: one click opens their chat",
+        default: true
+    },
+    showGroups: {
+        type: OptionType.BOOLEAN,
+        description: "Show your group chats in a Groups section on the Friends page",
+        default: true
+    },
+    profileChatButton: {
+        type: OptionType.BOOLEAN,
+        description: "Add an Open chat button to the profile popout (click someone's name or avatar)",
+        default: true,
+        restartNeeded: true
     },
     defaultFilter: {
         type: OptionType.SELECT,

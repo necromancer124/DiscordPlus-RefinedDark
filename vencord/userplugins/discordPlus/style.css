@@ -657,6 +657,71 @@ body:has(:is([class^="layers_"], [class*=" layers_"]) > :is([class^="layer_"], [
 
 .dp-home-inner { padding: 26px 32px 120px; max-width: 1800px; }
 
+/* Favorites bar: favorite friends always at the top of Home; sticks while the page scrolls. */
+.dp-fav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: -12px -8px 18px;
+    padding: 8px;
+    background: var(--dp-surface);
+    border-bottom: 1px solid var(--dp-line);
+}
+.dp-fav-bar-label { display: flex; flex: none; padding: 0 2px 0 4px; color: var(--dp-yellow); }
+.dp-fav-bar-list { display: flex; gap: 7px; min-width: 0; overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--dp-scrollbar) transparent; }
+.dp-fav-chip {
+    display: flex !important;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    max-width: 200px;
+    height: 38px;
+    padding: 0 10px 0 6px !important;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--dp-text) !important;
+    background: var(--dp-card) !important;
+    border: 1px solid var(--dp-card-line) !important;
+    border-radius: 19px;
+    --dp-presence-ring: var(--dp-card);
+    transition: background-color var(--dp-duration) ease, border-color var(--dp-duration) ease;
+}
+.dp-fav-chip:hover { background: var(--dp-card-hover) !important; border-color: var(--dp-line-hover) !important; --dp-presence-ring: var(--dp-card-hover); }
+.dp-fav-chip.dp-offline { color: var(--dp-secondary) !important; }
+.dp-fav-chip.dp-offline .dp-avatar img { opacity: 0.6; }
+.dp-fav-chip.dp-has-unread { border-color: var(--dp-card-unread-line) !important; }
+.dp-fav-chip-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dp-fav-chip-voice { flex: none; color: var(--dp-green); }
+.dp-fav-chip .dp-pill { margin-left: 0; }
+
+/* Group chats on the Friends page */
+.dp-group-avatars { flex: none; }
+.dp-group-avatars .dp-avatar { box-shadow: 0 0 0 2px var(--dp-card); }
+.dp-group-card:hover .dp-group-avatars .dp-avatar { box-shadow: 0 0 0 2px var(--dp-card-hover); }
+.dp-group-card.dp-offline .dp-group-avatars { opacity: 0.6; }
+
+/* "Open chat" in Discord's profile popout (ProfileChat.tsx) */
+.dp-profile-chat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    width: calc(100% - 32px);
+    height: 36px;
+    margin: 4px 16px 8px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #fff;
+    background: var(--dp-accent, #5865f2);
+    border-radius: 8px;
+    cursor: pointer;
+}
+.dp-profile-chat:hover { filter: brightness(1.1); }
+.dp-profile-chat:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
 .dp-page-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; color: var(--dp-secondary); }
 .dp-page-head h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: -0.4px; color: var(--dp-text); }
 .dp-add-friend {
