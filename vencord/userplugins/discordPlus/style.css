@@ -571,6 +571,7 @@ body:has(:is([class^="layers_"], [class*=" layers_"]) > :is([class^="layer_"], [
 .dp-update-actions > .dp-update-primary { color: #fff !important; background: var(--dp-accent) !important; }
 .dp-update-actions > .dp-update-skip { color: var(--dp-muted) !important; background: none !important; }
 .dp-update-actions > *:hover { filter: brightness(1.12); }
+.dp-update-actions > :disabled { opacity: .6; cursor: default; filter: none; }
 
 /* Call pill (only while in a voice call) */
 .dp-call-pill {

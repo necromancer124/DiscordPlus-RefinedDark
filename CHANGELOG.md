@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.24.0 — 2026-12-16
+- **One-click update:** the **Update** popup in the header has a **Restart & update** button. Discord closes, the new
+  Discord+ is downloaded and built, and Discord opens again by itself (about half a minute). It works even with
+  **Install updates automatically** off, because you asked for it. This adds Discord+'s first main-process helper
+  (`native.ts`); it can only start the Discord+ launcher (`launcher.ps1 -Mode update`), and CI checks it stays that way.
+  Needs the launcher from this version: after updating to it the old way once, the button works from the next update on.
+
 ## v1.23.0 — 2026-12-16
 - **Favorites section:** your favorite friends get their own **Favorites** section at the top of the Friends grid,
   with the same cards, so they're always first; they aren't repeated under Online / Offline. Setting **Show your

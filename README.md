@@ -14,7 +14,7 @@ It keeps your real account, friends, servers, messages and voice. It doesn't rep
 <table>
   <tr>
     <td><img src="screenshots/menu.png" alt="Friend card menu with Message, Call, Video call, View profile, favourites, Remove friend, Block and Ignore"></td>
-    <td><img src="screenshots/update.png" alt="Update notice in the header with its popup: release notes, copy the update command, skip"></td>
+    <td><img src="screenshots/update.png" alt="Update notice in the header with its popup: Restart &amp; update, release notes, copy the update command, skip"></td>
   </tr>
   <tr>
     <td><img src="screenshots/selfcheck.png" alt="Self-check in Discord+ settings listing every part of Discord the plugin relies on"></td>
@@ -76,7 +76,9 @@ extract it, and continue at step 2. Or clone this repository.
 
 **Updates install themselves.** When a new release is out, the Discord+ taskbar pin / shortcut and the login check
 download it from GitHub and build it before Discord starts (a few seconds; log: `%LOCALAPPDATA%\DiscordPlus\launcher.log`).
-Turn it off with the setting **Install updates automatically**. To update by hand, or after changing the plugin,
+Turn it off with the setting **Install updates automatically**. While Discord is open, the **Update** chip in the
+header has a **Restart & update** button: Discord closes, the update is installed and Discord opens again by itself.
+To update by hand, or after changing the plugin,
 run `INSTALL.bat` again; it re-copies and rebuilds.
 If a Discord update removes Vencord, run `INSTALL.bat -Reinject`.
 Options: `-Yes` (answer every question with yes), `-UpdateVencord` (pull the latest Vencord first), `-SkipInject` (build only), `-NoStart` (don't start Discord at the end), `-NoLauncher` (no shortcuts / login check), `-VencordDir <path>` (use your own checkout).
@@ -202,7 +204,9 @@ build into your own copy.
 Discord client mods are **unofficial** and can break Discord's Terms of Service. The account and compatibility risk is yours.
 
 Discord+ uses **one webpack patch**, and only for the optional **Open chat** button in the profile popout (at the
-spot Vencord's own ReviewDB plugin uses). Everything else only reads Discord's stores and calls the same functions
+spot Vencord's own ReviewDB plugin uses). It has **one small helper in Discord's main process** (`native.ts`), and it
+does only one thing: the **Restart & update** button starts the Discord+ launcher that `INSTALL.bat` put in
+`%LOCALAPPDATA%\DiscordPlus`. It takes no input from the page, so nothing else can be run through it. Everything else only reads Discord's stores and calls the same functions
 Discord's own buttons call: open DM, open profile, mute, deafen, disconnect, navigate. It never touches your token, sends
 messages or exports data. It makes two kinds of requests: one read-only request to Discord for your own notes after
 it starts (setting **Show your notes on friend cards**), and the optional update check against GitHub's public

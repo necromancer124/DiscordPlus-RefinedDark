@@ -47,6 +47,8 @@
   // ?scene=… sets up a state for screenshots (see the module script below).
   window.__scene = new URLSearchParams(location.search).get("scene");
   history.replaceState({}, "", "/channels/@me");
+  // The desktop app's main-process helper (native.ts): Restart & update only logs here.
+  window.VencordNative = { pluginHelpers: { DiscordPlus: { restartAndUpdate: async () => { window.__dpLog.push("restartAndUpdate"); return "ok"; } } } };
   // The plugin only accepts https avatar URLs; point the fake host at local files.
   new MutationObserver(() => document.querySelectorAll('img[src^="https://localhost.avatars/"]').forEach(img => { img.src = img.src.replace("https://localhost.avatars/", "/avatars/"); }))
     .observe(document.documentElement, { subtree: true, childList: true });

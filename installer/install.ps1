@@ -88,9 +88,18 @@ Write-Host "Discord client mods are unofficial and may break Discord's Terms of 
 if (-not (Test-Path (Join-Path $PluginSource "index.tsx"))) {
     Fail "Couldn't find the plugin at $PluginSource. Run this from the extracted Discord+ folder."
 }
-# Vencord runs a plugin's native.ts in Discord's main process; Discord+ has none, and a stray one crashes Discord.
-if ((Test-Path (Join-Path $PluginSource "native.ts")) -or (Test-Path (Join-Path $PluginSource "native"))) {
-    Fail "The plugin folder contains native.ts, which Vencord would load into Discord's main process. Remove it and try again."
+# Vencord runs a plugin's native.ts in Discord's main process. Discord+'s only starts the Discord+ launcher (Restart &
+# update); refuse a native folder or a native.ts that can do more (network, file writes, eval, more exports).
+$native = Join-Path $PluginSource "native.ts"
+if (Test-Path (Join-Path $PluginSource "native")) {
+    Fail "The plugin folder contains a native folder, which Vencord would load into Discord's main process. Remove it and try again."
+}
+if (Test-Path $native) {
+    $nativeCode = Get-Content -Raw $native
+    if ($nativeCode -match 'require\(|https?|net\b|writeFile|unlink|rm\(|eval|new Function|exec\(|execSync|spawnSync' -or
+        ([regex]::Matches($nativeCode, '(?m)^export ')).Count -ne 1) {
+        Fail "The plugin's native.ts does more than start the Discord+ launcher. Use the native.ts from the Discord+ release."
+    }
 }
 
 # -- 1. Prerequisites -----------------------------------------------------------
@@ -426,7 +435,7 @@ New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
     clonedByInstaller = $clonedByUs
     injected          = $injected
     pluginPath        = $pluginTarget
-    pluginVersion     = "1.23.0"
+    pluginVersion     = "1.24.0"
     launcherShortcuts = $launcherShortcuts
     launcherRunValues = $launcherRunValues
     launcherPatchedRoots = $launcherPatchedRoots

@@ -16,6 +16,10 @@
     Mode "check" (used at Windows login) skips step 2: it waits for Discord's own autostart and only
     repairs + restarts if needed.
 
+    Mode "update" is the "Restart & update" button in Discord+ (started by the plugin's native.ts): close
+    Discord, install the newest release even if "Install updates automatically" is off (you asked for it),
+    then continue like "launch".
+
     A copy of Vencord's loader is kept in %LOCALAPPDATA%\DiscordPlus\vencord-loader.asar, so a repair is
     possible even after Discord has deleted every older (patched) version folder, and in Discord installs that
     Vencord's installer never touched (e.g. a per-user copy under C:\ProgramData\<user>\Discord).
@@ -27,7 +31,7 @@
 param(
     [ValidateSet("Discord", "DiscordPTB", "DiscordCanary")]
     [string]$Flavor = "Discord",
-    [ValidateSet("launch", "check")]
+    [ValidateSet("launch", "check", "update")]
     [string]$Mode = "launch",
     # The Discord install folder (has Update.exe and app-* folders). Default: %LOCALAPPDATA%\<Flavor>.
     [string]$Root,
@@ -135,8 +139,8 @@ function Test-AutoUpdateOn {
 }
 
 # Download and build the newest release if it's newer than the installed one. True when Discord+ was updated.
-function Update-DiscordPlus {
-    if ($Testing -or -not (Test-Path $StateFile) -or -not (Test-AutoUpdateOn)) { return $false }
+function Update-DiscordPlus([switch]$Requested) {
+    if ($Testing -or -not (Test-Path $StateFile) -or -not ($Requested -or (Test-AutoUpdateOn))) { return $false }
     $state = try { Get-Content $StateFile -Raw | ConvertFrom-Json } catch { $null }
     if (-not $state -or -not $state.pluginVersion) { return $false }
     # One update at a time: the login check and a shortcut can start together.
@@ -183,9 +187,20 @@ function Update-DiscordPlus {
     }
 }
 
+if ($Mode -eq "update") {
+    # Let the button's click finish, then close Discord: the build replaces files the running Discord+ uses.
+    Write-Log "Restart & update requested"
+    Start-Sleep -Seconds 1
+    Stop-Discord
+    # Discord can start itself again a second after being closed; close that one too, or it loads the old build.
+    Start-Sleep -Seconds 3
+    Stop-Discord
+    if (-not (Update-DiscordPlus -Requested)) { Write-Log "no update installed; starting Discord again" }
+    if (Get-DiscordProcesses) { Write-Log "Discord came back during the update; closing it again"; Stop-Discord }
+    $Mode = "launch"
+}
 # Opening Discord+ while Discord is already open only brings its window up: no update wait then.
-$wasOpen = [bool](Get-DiscordProcesses)
-if (-not ($Mode -eq "launch" -and $wasOpen) -and (Update-DiscordPlus) -and $Mode -eq "check") {
+elseif (-not ($Mode -eq "launch" -and [bool](Get-DiscordProcesses)) -and (Update-DiscordPlus) -and $Mode -eq "check") {
     # At login Discord's own autostart may already run the old build: restart it, but only if it just started.
     $running = @(Get-DiscordProcesses)
     if ($running -and -not ($running | Where-Object { $_.StartTime -lt (Get-Date).AddMinutes(-5) })) {

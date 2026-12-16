@@ -33,8 +33,10 @@ jobs:
 
       - name: Add Discord+ to Vencord
         run: |
-          # A native.ts would be loaded into Discord's main process; Discord+ must not have one.
-          test ! -e vencord/userplugins/discordPlus/native.ts
+          # native.ts runs in Discord's main process: it may only start the Discord+ launcher (Restart & update).
+          # Fail if it ever gains other powers: network, file writes, eval, or a second export.
+          if grep -nE "require\(|https?|net\b|writeFile|unlink|rm\(|eval|new Function|exec\(|execSync|spawnSync" vencord/userplugins/discordPlus/native.ts; then exit 1; fi
+          test "$(grep -c '^export ' vencord/userplugins/discordPlus/native.ts)" = 1
           mkdir -p vencord-src/src/userplugins
           cp -r vencord/userplugins/discordPlus vencord-src/src/userplugins/discordPlus
 

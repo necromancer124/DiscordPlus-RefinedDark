@@ -1,5 +1,5 @@
 /*
- * Discord+ Refined Dark — Vencord userplugin, v1.23
+ * Discord+ Refined Dark — Vencord userplugin, v1.24
  * SPDX-License-Identifier: CC-BY-NC-4.0
  *
  * "Just Discord, but substantially better." See MASTER_PROMPT.md / DESIGN.md in the project root.
@@ -14,6 +14,8 @@
  *   update check against GitHub's public releases API (updates.ts, setting "Check for updates"). Changes to your
  *   account only happen when you ask: a friend nickname you save, and opening a chat with someone you have no DM
  *   with yet (both with the request Discord's own buttons send).
+ * - One main-process helper (native.ts), for one thing only: "Restart & update" starts the Discord+ launcher at its
+ *   fixed install path in update mode. It takes no input from the page.
  * - Every change to Discord's DOM is a `dp-*` class; stop() removes all of them.
  *
  * APIs were checked against Vencord source at commit 32c9063 (2026-10-14).

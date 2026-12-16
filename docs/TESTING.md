@@ -1,5 +1,14 @@
 # Testing and verification
 
+## v1.24.0 — Restart & update (2026-12-16)
+Vencord's real `pnpm test:ts`: passes. CI's and the installer's native.ts guard pass on the real file (one export, no
+network / file writes / eval). **Real client:** `VencordNative.pluginHelpers.DiscordPlus` has `restartAndUpdate`; with
+the install state set to an older version, calling it returned "ok", Discord closed, the launcher downloaded and built
+the newest release from GitHub, and Discord opened again by itself (about 25 s). First run found that Discord starts
+itself again about 1 s after being closed and loaded the old build; the launcher now closes it again (after 3 s and
+after the build) — second run: Discord stayed closed until the build was done. Harness: the popup shows **Restart &
+update** as the main button; clicking it calls the helper, shows "Restarting…" and disables the button; 0 errors.
+
 ## v1.23.0 — Favorites section, groups, Open chat on profiles (2026-12-16)
 Vencord's real `pnpm test:ts`: passes. **Real client (read-only checks):** Discord's `openPrivateChannel` takes
 `{ recipientIds }` and opens the cached DM or creates one; the profile popout module contains ReviewDB's spot

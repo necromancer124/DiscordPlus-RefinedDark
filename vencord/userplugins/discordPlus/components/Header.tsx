@@ -5,6 +5,7 @@
 import { plugins } from "@api/PluginManager";
 import { openPluginModal } from "@components/settings";
 import { copyWithToast } from "@utils/discord";
+import { PluginNative } from "@utils/types";
 import {
     ChannelStore, ContextMenuApi, MediaEngineStore, Menu, PrivateChannelSortStore, ReadStateStore, SelectedChannelStore,
     SelfPresenceStore, useEffect, UserStore, useRef, useState
@@ -138,12 +139,22 @@ function HeaderUser() {
     );
 }
 
+// Only in the desktop app (not on the web) and only with the native helper built in.
+const Native = (globalThis as any).VencordNative?.pluginHelpers?.DiscordPlus as PluginNative<typeof import("../native")> | undefined;
+
 /** A newer Discord+ on GitHub: a small chip with a popup that says how to update. */
 function UpdateChip() {
     useStoreTick(() => [UpdateStore]);
     const { checkUpdates, dismissedUpdate, autoUpdate } = settings.use(["checkUpdates", "dismissedUpdate", "autoUpdate"]);
     const [open, setOpen] = useState(false);
+    // null, "busy" (Discord is about to close) or why the one-click update can't run here.
+    const [restart, setRestart] = useState<null | "busy" | "unsupported" | "no-launcher">(null);
     const ref = useRef<HTMLDivElement>(null);
+    const restartAndUpdate = () => {
+        if (!Native?.restartAndUpdate) return setRestart("unsupported");
+        setRestart("busy");
+        Native.restartAndUpdate().then(r => setRestart(r === "ok" ? "busy" : r), () => setRestart("unsupported"));
+    };
     useEffect(() => {
         if (!open) return;
         const down = (e: MouseEvent) => { if (!ref.current?.contains(e.target as Node)) setOpen(false); };
@@ -173,7 +184,20 @@ function UpdateChip() {
             {open && (
                 <div className="dp-update-pop" role="dialog" aria-label="Discord+ update">
                     <strong>Discord+ v{info.version} is out</strong>
-                    {autoUpdate ? (
+                    {restart === "busy" ? (
+                        <p>Discord closes now, installs the update and opens again by itself in about half a minute.</p>
+                    ) : restart ? (
+                        <p>
+                            {restart === "no-launcher"
+                                ? "The one-click update needs the Discord+ launcher: run INSTALL.bat -KeepChoices once (it sets it up)."
+                                : "The one-click update works in the Discord desktop app on Windows."}
+                        </p>
+                    ) : Native ? (
+                        <p>
+                            You have v{VERSION}. Restart &amp; update closes Discord, installs the new version and opens Discord
+                            again — your settings stay.
+                        </p>
+                    ) : autoUpdate ? (
                         <p>
                             You have v{VERSION}. It installs itself: close Discord completely (tray icon → Quit) and open it
                             again with the Discord+ shortcut or taskbar pin. Or run <code>INSTALL.bat -KeepChoices</code>.
@@ -185,7 +209,12 @@ function UpdateChip() {
                         </p>
                     )}
                     <div className="dp-update-actions">
-                        <a className="dp-update-primary" href={info.url} target="_blank" rel="noreferrer noopener">What's new</a>
+                        {Native && (
+                            <button type="button" className="dp-update-primary" disabled={restart === "busy"} onClick={restartAndUpdate}>
+                                {restart === "busy" ? "Restarting…" : "Restart & update"}
+                            </button>
+                        )}
+                        <a className={Native ? undefined : "dp-update-primary"} href={info.url} target="_blank" rel="noreferrer noopener">What's new</a>
                         <button type="button" onClick={() => copyWithToast("INSTALL.bat -KeepChoices", "Command copied")}>Copy command</button>
                         <button
                             type="button"
