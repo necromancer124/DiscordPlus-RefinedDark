@@ -76,7 +76,17 @@ export const MessageStore = Object.assign(new Store(), { getMessages: id => msgs
 export const PrivateChannelSortStore = Object.assign(new Store(), { getPrivateChannelIds: () => Object.keys(channels).filter(c => c !== "vc1") });
 const media = { mute: false, deaf: false };
 export const MediaEngineStore = Object.assign(new Store(), { isSelfMute: () => media.mute, isSelfDeaf: () => media.deaf });
-export const SelfPresenceStore = Object.assign(new Store(), { getStatus: () => "online" });
+// Your status lives in Discord's synced user settings; it starts with a "clear after" timer, like a timed DND.
+const ownStatus = { status: { value: "online" }, statusExpiresAtMs: "1893456000000" };
+export const SelfPresenceStore = Object.assign(new Store(), { getStatus: () => ownStatus.status.value });
+export const UserSettingsActionCreators = { PreloadedUserSettingsActionCreators: {
+    async updateAsync(group, update) {
+        if (window.__statusFails) throw new Error("mock: settings update refused");
+        update(ownStatus);
+        window.__dpLog.push(`${group} ${ownStatus.status.value} expires ${ownStatus.statusExpiresAtMs}`);
+        SelfPresenceStore.emit();
+    }
+} };
 export const SelectedChannelStore = Object.assign(new Store(), { voice: "vc1", getVoiceChannelId() { return this.voice; } });
 export const VoiceStateStore = Object.assign(new Store(), {
     getVoiceStateForUser: id => ({ nova: { channelId: "vc1", selfStream: true }, pixel: { channelId: "vc1" }, basil: { channelId: "vc1" }, me: { channelId: "vc1" }, fern: { channelId: "vc2" }, kestrel: { channelId: "hidden" } })[id],
@@ -102,6 +112,9 @@ export const SettingsRouter = { openUserSettings: () => { window.__dpLog.push("u
 export const Menu = {
     Menu: ({ children }) => R.createElement("div", { className: "mock-menu" }, children),
     MenuItem: ({ label, action, color }) => R.createElement("button", { className: "mock-menu-item" + (color ? " mock-" + color : ""), onClick: e => { action?.(e); ContextMenuApi.closeContextMenu(); } }, label),
+    MenuGroup: ({ children }) => R.createElement("div", { role: "group", style: { display: "flex", flexDirection: "column" } }, children),
+    // Unlike MenuItem, Discord's radio item leaves the menu open.
+    MenuRadioItem: ({ label, checked, action }) => R.createElement("button", { className: "mock-menu-item", role: "menuitemradio", "aria-checked": checked, onClick: e => action?.(e) }, (checked ? "◉ " : "○ ") + label),
     MenuSeparator: () => R.createElement("hr")
 };
 let menuRoot;

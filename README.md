@@ -45,7 +45,7 @@ shows a made-up version. No real users are shown.</sub>
 | **Messages page** | Every conversation in one list: DMs, group DMs and non-friends, newest first, with previews and unread counts. |
 | **Top header** | Friends · Favorites · Messages · Message Requests · Nitro · Shop · Family Centre · Quests, plus search. Narrow windows fold extra tabs into a ⋯ menu. Shown on every page; Discord's content is moved down below it. |
 | **Native conversations** | Chats are Discord's own, unchanged, full width under the Discord+ header. The Friends / DM column is gone; Friends and Messages live in the header. |
-| **User controls in the header** | Your avatar, mute, deafen and settings sit at the right of the header, so nothing covers the bottom-left. Inside servers Discord's own panel stays. An optional movable floating dock is in the settings (off). |
+| **User controls in the header** | Your avatar, mute, deafen and settings sit at the right of the header, so nothing covers the bottom-left. Click your avatar to change your status (Online, Idle, Do Not Disturb, Invisible) or view your profile. Inside servers Discord's own panel stays. An optional movable floating dock is in the settings (off). |
 | **Floating call manager** | Appears when you're in voice but in another server, Home or another DM. Inside the call's own server Discord's native call UI is used. Shows participants, who is speaking (never auto-focuses you), muted/deafened state, the call timer and screen shares: while you watch one, Discord's own live stream window is docked inside the call manager; otherwise the streamer's tile has a watch icon. It can't be resized smaller than its controls. Mute, deafen, share your screen, Return to call, disconnect. Drag it, resize it from the corner, or minimize it to a slim bar. Shrunk small, it shows only the active speaker. |
 | **Refined Dark theme** | Matte charcoal surfaces and a restrained violet accent applied to Discord's own colour variables, with a rounder composer and calmer hovers. Accent colour configurable. |
 | **Classic view** | One click in the header shows Discord's original Friends page (to accept requests, etc.); one click brings Discord+ back. |
@@ -207,7 +207,7 @@ Discord+ uses **one webpack patch**, and only for the optional **Open chat** but
 spot Vencord's own ReviewDB plugin uses). It has **one small helper in Discord's main process** (`native.ts`), and it
 does only one thing: the **Restart & update** button starts the Discord+ launcher that `INSTALL.bat` put in
 `%LOCALAPPDATA%\DiscordPlus`. It takes no input from the page, so nothing else can be run through it. Everything else only reads Discord's stores and calls the same functions
-Discord's own buttons call: open DM, open profile, mute, deafen, disconnect, navigate. It never touches your token, sends
+Discord's own buttons call: open DM, open profile, change your status, mute, deafen, disconnect, navigate. It never touches your token, sends
 messages or exports data. It makes two kinds of requests: one read-only request to Discord for your own notes after
 it starts (setting **Show your notes on friend cards**), and the optional update check against GitHub's public
 releases API every 6 hours, no account (setting **Check for updates**). Each feature runs inside its own error boundary: if a
