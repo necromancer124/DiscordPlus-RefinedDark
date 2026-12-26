@@ -8,8 +8,8 @@
 import { findStoreLazy } from "@webpack";
 import {
     Alerts, ApplicationStreamingStore, ChannelStore, GuildStore, MediaEngineStore, NavigationRouter, PresenceStore,
-    PrivateChannelSortStore, ReadStateStore, RelationshipStore, RestAPI, SelectedChannelStore, SettingsRouter, UserStore,
-    VoiceStateStore
+    PrivateChannelSortStore, ReadStateStore, RelationshipStore, RestAPI, SelectedChannelStore, SettingsRouter,
+    UserSettingsActionCreators, UserStore, VoiceStateStore
 } from "@webpack/common";
 
 import { DiscordModules } from "./discordApi";
@@ -69,6 +69,7 @@ export function runSelfCheck(): Check[] {
     add(actions, "Watch / stop a stream", "Watch, Stop watching", isFn(() => DiscordModules.StreamActions.watchStream));
     add(actions, "Navigation", "Header tabs, Open chat", isFn(() => NavigationRouter.transitionTo));
     add(actions, "User settings", "Settings button", isFn(() => SettingsRouter.openUserSettings));
+    add(actions, "Change your status", "Status menu on your avatar", isFn(() => UserSettingsActionCreators.PreloadedUserSettingsActionCreators.updateAsync));
     add(actions, "Confirm dialogs", "Remove friend / Block / Rejoin questions", isFn(() => Alerts.show));
     add(actions, "Discord's request client", "Loading your notes", isFn(() => RestAPI.get));
 

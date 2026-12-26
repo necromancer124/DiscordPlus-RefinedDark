@@ -1,5 +1,13 @@
 # Testing and verification
 
+## Unreleased — status menu on your avatar (#4, 2026-12-26)
+Vencord's `tsc --noEmit` (`test:ts`) and build with the plugin: pass. Harness: clicking the header avatar opens Online /
+Idle / Do Not Disturb / Invisible with the current one marked, plus View profile; each pick closes the menu, updates the
+badge and tooltip, and clears a leftover "clear after" timer; View profile opens your profile; a refused update shows
+"Couldn't change your status" and keeps the old one. Same from the floating dock. 0 errors. Harness mocks gained
+`UserSettingsActionCreators`, `MenuGroup` and `MenuRadioItem`. **Not checked in the real client yet:** picking each status
+and seeing it on another device or account.
+
 ## v1.24.0 — Restart & update (2026-12-16)
 Vencord's real `pnpm test:ts`: passes. CI's and the installer's native.ts guard pass on the real file (one export, no
 network / file writes / eval). **Real client:** `VencordNative.pluginHelpers.DiscordPlus` has `restartAndUpdate`; with

@@ -12,8 +12,8 @@
  * - No tokens, no message sending, no data export. Requests: one read-only "your notes" request to Discord through
  *   Discord's own REST client after start (notes.ts, setting "Show your notes on friend cards"), and the optional
  *   update check against GitHub's public releases API (updates.ts, setting "Check for updates"). Changes to your
- *   account only happen when you ask: a friend nickname you save, and opening a chat with someone you have no DM
- *   with yet (both with the request Discord's own buttons send).
+ *   account only happen when you ask: a friend nickname you save, a status you pick, and opening a chat with
+ *   someone you have no DM with yet (all the way Discord's own buttons do it).
  * - One main-process helper (native.ts), for one thing only: "Restart & update" starts the Discord+ launcher at its
  *   fixed install path in update mode. It takes no input from the page.
  * - Every change to Discord's DOM is a `dp-*` class; stop() removes all of them.

@@ -5,10 +5,11 @@
 import { MediaEngineStore, SelfPresenceStore, useEffect, UserStore, useRef } from "@webpack/common";
 
 import { avatarOf, selfStatus, useStoreTick } from "../data";
-import { openProfile, openUserSettings, safe, toggleDeafen, toggleMute } from "../discordApi";
+import { openUserSettings, safe, toggleDeafen, toggleMute } from "../discordApi";
 import { settings } from "../settings";
 import { Avatar, useFloating } from "./common";
 import { Icon } from "./Icons";
+import { openStatusMenu, ownStatusLabel } from "./StatusMenu";
 
 export function UserDock({ onMounted }: { onMounted(active: boolean): void; }) {
     useStoreTick(() => [UserStore, MediaEngineStore, SelfPresenceStore]);
@@ -36,7 +37,13 @@ export function UserDock({ onMounted }: { onMounted(active: boolean): void; }) {
             <div ref={grip} className="dp-grip" title="Drag to move">
                 <Icon name="grip" size={14} />
             </div>
-            <button type="button" className="dp-dock-user" title="View your profile" onClick={() => openProfile(me.id)}>
+            <button
+                type="button"
+                className="dp-dock-user"
+                title={[ownStatusLabel(raw), "Change status or view profile"].filter(Boolean).join(" · ")}
+                aria-haspopup="menu"
+                onClick={e => openStatusMenu(e, me.id)}
+            >
                 <Avatar src={avatarOf(me.id)} name={name} status={status} size={34} />
                 <span className="dp-dock-names">
                     <span className="dp-dock-name">{name}</span>

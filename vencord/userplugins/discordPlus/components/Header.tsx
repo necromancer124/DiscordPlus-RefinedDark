@@ -14,7 +14,7 @@ import {
 import {
     avatarOf, callStartedAt, displayName, formatDuration, selfStatus, totalDmUnread, useClock, useStoreTick
 } from "../data";
-import { go, openCallPage, openProfile, openUserSettings, ROUTES, safe, toggleDeafen, toggleMute } from "../discordApi";
+import { go, openCallPage, openUserSettings, ROUTES, safe, toggleDeafen, toggleMute } from "../discordApi";
 import { isInsideCall } from "./CallManager";
 import { HEADER_HEIGHT, LayoutInfo, QUEST_PROMO_SELECTOR } from "../layout";
 import { settings } from "../settings";
@@ -22,6 +22,7 @@ import { UpdateStore } from "../updates";
 import { VERSION } from "../version";
 import { Avatar } from "./common";
 import { Icon, IconName } from "./Icons";
+import { openStatusMenu, ownStatusLabel } from "./StatusMenu";
 
 export type HomePage = "friends" | "favorites" | "messages";
 
@@ -110,7 +111,7 @@ export interface HeaderProps {
     setForceShowCall(v: boolean): void;
 }
 
-/** Your avatar, mute, deafen and settings: Discord's user panel, moved up into the header. */
+/** Your avatar (status menu), mute, deafen and settings: Discord's user panel, moved up into the header. */
 function HeaderUser() {
     useStoreTick(() => [UserStore, MediaEngineStore, SelfPresenceStore]);
     const me = safe(() => UserStore.getCurrentUser(), undefined);
@@ -123,7 +124,13 @@ function HeaderUser() {
 
     return (
         <div className="dp-header-user" role="group" aria-label="User controls">
-            <button type="button" className="dp-header-me" title={`${name} (@${me.username})`} onClick={() => openProfile(me.id)}>
+            <button
+                type="button"
+                className="dp-header-me"
+                title={[`${name} (@${me.username})`, ownStatusLabel(raw), "Change status or view profile"].filter(Boolean).join(" · ")}
+                aria-haspopup="menu"
+                onClick={e => openStatusMenu(e, me.id)}
+            >
                 <Avatar src={avatarOf(me.id)} name={name} status={status} size={28} />
             </button>
             <button type="button" className={"dp-icon-btn" + (muted ? " dp-danger" : "")} aria-pressed={muted} title={muted ? "Unmute" : "Mute"} onClick={toggleMute}>

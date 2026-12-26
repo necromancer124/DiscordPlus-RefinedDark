@@ -10,8 +10,9 @@
  * Discord on startup ("Expected handler to be a function").
  */
 import { openUserProfile } from "@utils/discord";
+import type { StatusSettings } from "@vencord/discord-types";
 import { findByPropsLazy, findStoreLazy } from "@webpack";
-import { Alerts, ApplicationStreamingStore, ChannelStore, NavigationRouter, RestAPI, SettingsRouter, showToast } from "@webpack/common";
+import { Alerts, ApplicationStreamingStore, ChannelStore, NavigationRouter, RestAPI, SettingsRouter, showToast, UserSettingsActionCreators } from "@webpack/common";
 
 import { cls, findNativeAddFriendTab, PIP_SELECTOR } from "./layout";
 
@@ -269,6 +270,33 @@ export function startCall(userId: string, video = false) {
 
 export function openProfile(userId: string) {
     openUserProfile(userId).catch(e => log("open profile", e));
+}
+
+/** The statuses you can pick for yourself, in Discord's order and with its names. */
+export const OWN_STATUSES = [
+    { value: "online", label: "Online" },
+    { value: "idle", label: "Idle" },
+    { value: "dnd", label: "Do Not Disturb" },
+    { value: "invisible", label: "Invisible" }
+] as const;
+export type OwnStatus = typeof OWN_STATUSES[number]["value"];
+
+/**
+ * Change your own status, until you change it again. Discord keeps it in your synced user settings, so this is the
+ * settings update its own status picker makes (Vencord's AutoDNDWhilePlaying does the same).
+ */
+export async function setOwnStatus(value: OwnStatus) {
+    try {
+        await UserSettingsActionCreators.PreloadedUserSettingsActionCreators.updateAsync("status", (s: Partial<StatusSettings>) => {
+            s.status = { value };
+            // Drop a "for 1 hour" style timer left from an earlier choice; it would undo this one.
+            s.statusExpiresAtMs = "0";
+            s.statusCreatedAtMs = { value: String(Date.now()) };
+        }, 0); // 0 = save right away (INFREQUENT_USER_ACTION)
+    } catch (e) {
+        log("change status", e);
+        safe(() => showToast({ text: "Couldn't change your status", variant: "critical" }), undefined);
+    }
 }
 
 export function toggleMute() {

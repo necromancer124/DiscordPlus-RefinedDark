@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+- **Fixed: no way to change your status** ([#4](https://github.com/necromancer124/DiscordPlus-RefinedDark/issues/4)).
+  Discord+ hides Discord's user panel, where the status picker is, and your avatar in the header only opened your
+  profile. Clicking your avatar (header or floating dock) now opens a menu: Online, Idle, Do Not Disturb, Invisible,
+  and View profile. The self-check covers it.
+
 ## v1.24.0 — 2026-12-16
 - **One-click update:** the **Update** popup in the header has a **Restart & update** button. Discord closes, the new
   Discord+ is downloaded and built, and Discord opens again by itself (about half a minute). It works even with
