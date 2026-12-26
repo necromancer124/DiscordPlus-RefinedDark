@@ -78,10 +78,12 @@ const media = { mute: false, deaf: false };
 export const MediaEngineStore = Object.assign(new Store(), { isSelfMute: () => media.mute, isSelfDeaf: () => media.deaf });
 // Your status lives in Discord's synced user settings; it starts with a "clear after" timer, like a timed DND.
 const ownStatus = { status: { value: "online" }, statusExpiresAtMs: "1893456000000" };
-export const SelfPresenceStore = Object.assign(new Store(), { getStatus: () => ownStatus.status.value });
+export const SelfPresenceStore = Object.assign(new Store(), { getStatus: () => window.__away && ownStatus.status.value === "online" ? "idle" : ownStatus.status.value });
 export const UserSettingsActionCreators = { PreloadedUserSettingsActionCreators: {
-    async updateAsync(group, update) {
-        if (window.__statusFails) throw new Error("mock: settings update refused");
+    getCurrentValue: () => ({ status: ownStatus }),
+    // Like Discord's: shows the change at once, resolves before the save, and reports a refused save to onError only.
+    async updateAsync(group, update, delay, onError) {
+        if (window.__statusFails) setTimeout(() => onError?.(new Error("mock: settings update refused")), 0);
         update(ownStatus);
         window.__dpLog.push(`${group} ${ownStatus.status.value} expires ${ownStatus.statusExpiresAtMs}`);
         SelfPresenceStore.emit();

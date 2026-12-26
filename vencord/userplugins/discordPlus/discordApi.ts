@@ -12,7 +12,7 @@
 import { openUserProfile } from "@utils/discord";
 import type { StatusSettings } from "@vencord/discord-types";
 import { findByPropsLazy, findStoreLazy } from "@webpack";
-import { Alerts, ApplicationStreamingStore, ChannelStore, NavigationRouter, RestAPI, SettingsRouter, showToast, UserSettingsActionCreators } from "@webpack/common";
+import { Alerts, ApplicationStreamingStore, ChannelStore, NavigationRouter, RestAPI, SelfPresenceStore, SettingsRouter, showToast, UserSettingsActionCreators } from "@webpack/common";
 
 import { cls, findNativeAddFriendTab, PIP_SELECTOR } from "./layout";
 
@@ -282,20 +282,35 @@ export const OWN_STATUSES = [
 export type OwnStatus = typeof OWN_STATUSES[number]["value"];
 
 /**
+ * The status you picked. SelfPresenceStore reports what others see instead, which turns to Idle while you're away
+ * even though Online is still picked; it's only the fallback here.
+ */
+export function pickedStatus(): string {
+    const saved = safe(() => UserSettingsActionCreators.PreloadedUserSettingsActionCreators.getCurrentValue()?.status?.status?.value, undefined);
+    return saved || safe(() => SelfPresenceStore.getStatus(), "");
+}
+
+// One function for every change: Discord skips an error callback it already has.
+function statusNotSaved(e: unknown) {
+    log("change status", e);
+    safe(() => showToast({ text: "Discord couldn't save your status. Try again.", variant: "critical" }), undefined);
+}
+
+/**
  * Change your own status, until you change it again. Discord keeps it in your synced user settings, so this is the
  * settings update its own status picker makes (Vencord's AutoDNDWhilePlaying does the same).
  */
 export async function setOwnStatus(value: OwnStatus) {
     try {
         await UserSettingsActionCreators.PreloadedUserSettingsActionCreators.updateAsync("status", (s: Partial<StatusSettings>) => {
+            const same = s.status?.value === value;
             s.status = { value };
             // Drop a "for 1 hour" style timer left from an earlier choice; it would undo this one.
             s.statusExpiresAtMs = "0";
-            s.statusCreatedAtMs = { value: String(Date.now()) };
-        }, 0); // 0 = save right away (INFREQUENT_USER_ACTION)
+            if (!same || !s.statusCreatedAtMs) s.statusCreatedAtMs = { value: String(Date.now()) };
+        }, 0, statusNotSaved); // 0 = save right away. This resolves before the save, so a refusal only reaches the callback.
     } catch (e) {
-        log("change status", e);
-        safe(() => showToast({ text: "Couldn't change your status", variant: "critical" }), undefined);
+        statusNotSaved(e);
     }
 }
 

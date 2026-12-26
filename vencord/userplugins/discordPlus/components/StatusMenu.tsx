@@ -2,9 +2,9 @@
  * Discord+ Refined Dark — the menu on your own avatar: change your status, view your profile.
  * SPDX-License-Identifier: CC-BY-NC-4.0
  */
-import { ContextMenuApi, Menu, SelfPresenceStore } from "@webpack/common";
+import { ContextMenuApi, Menu } from "@webpack/common";
 
-import { openProfile, OWN_STATUSES, safe, setOwnStatus } from "../discordApi";
+import { openProfile, OWN_STATUSES, pickedStatus, setOwnStatus } from "../discordApi";
 
 /** "Online", "Invisible"… for the avatar button's tooltip. */
 export function ownStatusLabel(raw: string) {
@@ -12,7 +12,7 @@ export function ownStatusLabel(raw: string) {
 }
 
 export function openStatusMenu(e: React.MouseEvent, userId: string) {
-    const current: string = safe(() => SelfPresenceStore.getStatus(), "");
+    const current = pickedStatus();
     ContextMenuApi.openContextMenu(e, () => (
         <Menu.Menu navId="dp-status-menu" onClose={ContextMenuApi.closeContextMenu} aria-label="Your status">
             <Menu.MenuGroup>
