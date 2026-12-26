@@ -3,9 +3,12 @@
 ## Unreleased — status menu on your avatar (#4, 2026-12-26)
 Vencord's `tsc --noEmit` (`test:ts`) and build with the plugin: pass. Harness: clicking the header avatar opens Online /
 Idle / Do Not Disturb / Invisible with the current one marked, plus View profile; each pick closes the menu, updates the
-badge and tooltip, and clears a leftover "clear after" timer; View profile opens your profile; a refused update shows
-"Couldn't change your status" and keeps the old one. Same from the floating dock. 0 errors. Harness mocks gained
-`UserSettingsActionCreators`, `MenuGroup` and `MenuRadioItem`. **Not checked in the real client yet:** picking each status
+badge and tooltip, and clears a leftover "clear after" timer; View profile opens your profile; a refused save
+shows "Discord couldn't save your status". While you're away with Online picked, the badge is Idle and the menu still
+marks Online. Same from the floating dock. 0 errors. Harness mocks gained `UserSettingsActionCreators`, `MenuGroup` and
+`MenuRadioItem`. Read in Discord's web build (2026-12-26): its own picker makes the same `updateAsync("status", …)` call;
+`updateAsync` resolves before the save and reports a refusal only to its 4th argument (`onError`), and until the next
+load Discord keeps showing the unsaved status. **Not checked in the real client yet:** picking each status
 and seeing it on another device or account.
 
 ## v1.24.0 — Restart & update (2026-12-16)
