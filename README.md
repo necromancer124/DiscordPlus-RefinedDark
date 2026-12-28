@@ -57,7 +57,7 @@ Everything follows `DESIGN.md`: 11px radii, hairline borders, 120–200ms motion
 **Easiest:** download `DiscordPlus-RefinedDark-<version>.zip` from the [latest release](https://github.com/necromancer124/DiscordPlus-RefinedDark/releases/latest),
 extract it, and continue at step 2. Or clone this repository.
 
-1. Install **Git** and **Node.js 18+** if you don't have them:
+1. Install **Git** and **Node.js 22+** if you don't have them:
    ```powershell
    winget install --id Git.Git -e
    ```

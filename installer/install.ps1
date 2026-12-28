@@ -3,7 +3,7 @@
     Installs (or updates) Discord+ Refined Dark into the Discord desktop app via Vencord.
 
 .DESCRIPTION
-    1. Checks Git, Node.js 18+ and pnpm.
+    1. Checks Git, Node.js 22+; gets the pnpm version Vencord needs.
     2. Clones Vencord (or reuses an existing checkout).
     3. Copies the Discord+ plugin into Vencord's src\userplugins.
     4. Builds Vencord.
@@ -109,16 +109,8 @@ Write-Ok "Git $((git --version) -replace 'git version ','')"
 
 if (-not (Test-Command node)) { Fail "Node.js is not installed. Install it with:  winget install --id OpenJS.NodeJS.LTS -e   then reopen this window." }
 $nodeMajor = [int]((node --version).TrimStart("v").Split(".")[0])
-if ($nodeMajor -lt 18) { Fail "Node.js $(node --version) is too old; Vencord needs v18 or newer." }
+if ($nodeMajor -lt 22) { Fail "Node.js $(node --version) is too old; Vencord needs v22 or newer. Update it with:  winget install --id OpenJS.NodeJS.LTS -e   then reopen this window." }
 Write-Ok "Node.js $(node --version)"
-
-if (-not (Test-Command pnpm)) {
-    Write-Note "pnpm not found; installing it with npm (npm install -g pnpm)"
-    Invoke-Native "Installing pnpm" { npm install -g pnpm }
-    $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + $env:Path
-    if (-not (Test-Command pnpm)) { Fail "pnpm was installed but isn't on PATH yet. Close this window and run INSTALL.bat again." }
-}
-Write-Ok "pnpm $(pnpm --version)"
 
 $state = Read-State
 $clonedByUs = $false
@@ -142,6 +134,38 @@ if (Test-Path (Join-Path $VencordDir ".git")) {
     Write-Ok "Cloned Vencord"
 }
 
+# Vencord names the pnpm version it needs in package.json ("packageManager"); an older one can fail on its files.
+# Use the installed pnpm when it's new enough, else run the named version through npx (nothing installed globally).
+$script:PnpmVersion = $null
+function Select-Pnpm {
+    $wanted = $null
+    $package = Get-Content -Raw -Encoding UTF8 (Join-Path $VencordDir "package.json") | ConvertFrom-Json
+    if ("$($package.packageManager)" -match '^pnpm@(\d+\.\d+\.\d+)(\+|$)') { $wanted = $Matches[1] }
+    if (Test-Command pnpm) {
+        $have = $null
+        # Asked outside the Vencord folder, so pnpm answers for itself and doesn't warn about Vencord's version.
+        Push-Location $env:TEMP
+        try { $have = "$(pnpm --version | Select-Object -Last 1)".Trim() } catch { $have = $null } finally { Pop-Location }
+        if ($have -match '^\d+\.\d+\.\d+$') {
+            if (-not $wanted -or (([version]$have).Major -eq ([version]$wanted).Major -and [version]$have -ge [version]$wanted)) {
+                Write-Ok "pnpm $have"
+                return
+            }
+            Write-Note "Your pnpm is $have; Vencord needs $wanted."
+        }
+    }
+    if (-not (Test-Command npx.cmd)) { Fail "npx is missing. It comes with Node.js: reinstall it with  winget install --id OpenJS.NodeJS.LTS -e   then reopen this window." }
+    $script:PnpmVersion = if ($wanted) { $wanted } else { "latest" }
+    Push-Location $env:TEMP
+    try { npx.cmd --yes "pnpm@$script:PnpmVersion" --version | Out-Null } finally { Pop-Location }
+    if ($LASTEXITCODE -ne 0) { Fail "Couldn't download pnpm $script:PnpmVersion, which Vencord needs. Check your internet connection." }
+    Write-Ok "pnpm $script:PnpmVersion (only for this build)"
+}
+function Invoke-Pnpm {
+    if ($script:PnpmVersion) { npx.cmd --yes "pnpm@$script:PnpmVersion" @args } else { pnpm @args }
+}
+Select-Pnpm
+
 # -- 3. Plugin ------------------------------------------------------------------
 Write-Step "Copying the Discord+ plugin"
 $userPlugins = Join-Path $VencordDir "src\userplugins"
@@ -155,9 +179,9 @@ Write-Ok "Copied to $pluginTarget"
 Write-Step "Installing Vencord dependencies (first run takes a few minutes)"
 Push-Location $VencordDir
 try {
-    Invoke-Native "pnpm install" { pnpm install --frozen-lockfile }
+    Invoke-Native "pnpm install" { Invoke-Pnpm install --frozen-lockfile }
     Write-Step "Building Vencord with Discord+"
-    Invoke-Native "pnpm build" { pnpm build }
+    Invoke-Native "pnpm build" { Invoke-Pnpm build }
     Write-Ok "Build finished"
 } finally {
     Pop-Location
@@ -231,7 +255,7 @@ if ($SkipInject) {
         Write-Step "Injecting Vencord into Discord"
         Write-Note "The official Vencord installer opens next. Pick your Discord install (usually Stable) and choose Install."
         Push-Location $VencordDir
-        try { Invoke-Native "Vencord inject" { pnpm inject } } finally { Pop-Location }
+        try { Invoke-Native "Vencord inject" { Invoke-Pnpm inject } } finally { Pop-Location }
         $injected = $true
         Write-Ok "Injected"
     }
@@ -435,7 +459,7 @@ New-Item -ItemType Directory -Force -Path $StateDir | Out-Null
     clonedByInstaller = $clonedByUs
     injected          = $injected
     pluginPath        = $pluginTarget
-    pluginVersion     = "1.24.0"
+    pluginVersion     = "1.25.0"
     launcherShortcuts = $launcherShortcuts
     launcherRunValues = $launcherRunValues
     launcherPatchedRoots = $launcherPatchedRoots

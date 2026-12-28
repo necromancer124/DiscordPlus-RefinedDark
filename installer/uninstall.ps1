@@ -122,7 +122,7 @@ if ($Mode -eq "PluginOnly") {
 
     Write-Step "Rebuilding Vencord without Discord+"
     Push-Location $VencordDir
-    try { Invoke-Native "pnpm build" { pnpm build } } finally { Pop-Location }
+    try { Invoke-Native "Vencord build" { npm.cmd run build } } finally { Pop-Location }
     Stop-Discord
     Remove-Launcher
     Remove-Item -Force $StateFile -ErrorAction SilentlyContinue
@@ -137,7 +137,7 @@ Write-Step "Restoring the original Discord app"
 Stop-Discord
 Write-Host "    The official Vencord installer opens next. Pick the same Discord install and choose Uninstall." -ForegroundColor DarkGray
 Push-Location $VencordDir
-try { Invoke-Native "Vencord uninject" { pnpm uninject } } finally { Pop-Location }
+try { Invoke-Native "Vencord uninject" { npm.cmd run uninject } } finally { Pop-Location }
 Write-Ok "Vencord removed from Discord"
 Remove-AllPatches
 

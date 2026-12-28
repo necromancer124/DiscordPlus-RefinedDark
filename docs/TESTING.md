@@ -1,15 +1,21 @@
 # Testing and verification
 
-## Unreleased — status menu on your avatar (#4, 2026-12-26)
-Vencord's `tsc --noEmit` (`test:ts`) and build with the plugin: pass. Harness: clicking the header avatar opens Online /
+## v1.25.0 — status menu on your avatar (#4), installer uses Vencord's pnpm (2026-12-28)
+**Installer:** run in throwaway folders with a separate `%LOCALAPPDATA%` and Vencord 39263b0 (asks for pnpm 12.29.0),
+started like the launcher's update. pnpm 12.14.0 installed (failed before with `ERR_PNPM_INVALID_SELECTOR`): uses
+12.29.0 through npx, builds; the installed pnpm stays 12.14.0. No pnpm: same. Newer pnpm (stand-in for 12.31.0): used
+as is. No internet: stops with "Couldn't download pnpm 12.29.0". Uninstaller: its `npm run build` works; `npm run
+uninject` was not run.
+
+**Status menu:** Vencord's `tsc --noEmit` (`test:ts`) and build with the plugin: pass. Harness: clicking the header avatar opens Online /
 Idle / Do Not Disturb / Invisible with the current one marked, plus View profile; each pick closes the menu, updates the
 badge and tooltip, and clears a leftover "clear after" timer; View profile opens your profile; a refused save
 shows "Discord couldn't save your status". While you're away with Online picked, the badge is Idle and the menu still
 marks Online. Same from the floating dock. 0 errors. Harness mocks gained `UserSettingsActionCreators`, `MenuGroup` and
 `MenuRadioItem`. Read in Discord's web build (2026-12-26): its own picker makes the same `updateAsync("status", …)` call;
 `updateAsync` resolves before the save and reports a refusal only to its 4th argument (`onError`), and until the next
-load Discord keeps showing the unsaved status. **Not checked in the real client yet:** picking each status
-and seeing it on another device or account.
+load Discord keeps showing the unsaved status. **Real client:** the menu was tried by hand and looked
+good; how each status shows on another device or account was not recorded.
 
 ## v1.24.0 — Restart & update (2026-12-16)
 Vencord's real `pnpm test:ts`: passes. CI's and the installer's native.ts guard pass on the real file (one export, no

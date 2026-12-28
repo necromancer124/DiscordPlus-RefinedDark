@@ -1,10 +1,15 @@
 # Changelog
 
-## Unreleased
+## v1.25.0 — 2026-12-28
 - **Fixed: no way to change your status** ([#4](https://github.com/necromancer124/DiscordPlus-RefinedDark/issues/4)).
   Discord+ hides Discord's user panel, where the status picker is, and your avatar in the header only opened your
   profile. Clicking your avatar (header or floating dock) now opens a menu: Online, Idle, Do Not Disturb, Invisible,
   and View profile. The self-check covers it.
+- **Fixed: installing or updating failed with an older pnpm** ("Cannot parse the "eslint:peer" selector"). Newer
+  Vencord versions need a newer pnpm. The installer now reads the version Vencord asks for and, if yours is older or
+  missing, uses that version just for the build; it no longer installs or changes pnpm on your PC. **Restart & update**
+  and automatic updates get the fix too.
+- The installer now asks for Node.js 22 or newer, as Vencord does. The uninstaller no longer needs pnpm.
 
 ## v1.24.0 — 2026-12-16
 - **One-click update:** the **Update** popup in the header has a **Restart & update** button. Discord closes, the new
